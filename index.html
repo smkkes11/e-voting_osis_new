@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem E-Voting OSIS SMK Kesehatan Negeri Akabiluru 2025/2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .vote-animation {
+            animation: voteSuccess 0.6s ease-out;
+        }
+        @keyframes voteSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .progress-bar {
+            transition: width 0.8s ease-out;
+        }
+        .voted {
+            background: linear-gradient(45deg, #10b981, #059669);
+            transform: scale(0.98);
+        }
+        .success-message {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .admin-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .student-login {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100">
+    
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center px-4">
+        <div class="max-w-md w-full space-y-8">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">🏫 E-Voting OSIS</h1>
+                <h2 class="text-xl text-gray-600 mb-6">SMK Kesehatan Negeri Akabiluru</h2>
+                <p class="text-sm text-gray-500">Periode 2025/2026</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="space-y-4">
+                    <button onclick="showStudentLogin()" class="w-full student-login text-white font-semibold py-4 px-6 rounded-lg hover:opacity-90 transition-opacity duration-200">
+                        👨‍🎓 Login Sebagai Siswa
+                    </button>
+                    <button onclick="showTeacherLogin()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold py-4 px-6 rounded-lg hover:opacity-90 transition-opacity duration-200">
+                        👨‍🏫 Login Sebagai Guru
+                    </button>
+                    <button onclick="showAdminLogin()" class="w-full admin-panel text-white font-semibold py-4 px-6 rounded-lg hover:opacity-90 transition-opacity duration-200">
+                        👨‍💼 Login Sebagai Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Login Form -->
+    <div id="studentLoginForm" class="hidden min-h-screen flex items-center justify-center px-4">
+        <div class="max-w-md w-full">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Login Siswa</h2>
+                    <p class="text-gray-600 mt-2">Masukkan Username dan Password</p>
+                </div>
+                
+                <form onsubmit="studentLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input type="text" id="studentUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Contoh: ahmad_rizki">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="studentPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Password siswa">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200">
+                        🔐 Masuk ke Sistem Voting
+                    </button>
+                </form>
+                
+                <button onclick="backToLogin()" class="w-full mt-4 text-gray-500 hover:text-gray-700 py-2">
+                    ← Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Login Form -->
+    <div id="teacherLoginForm" class="hidden min-h-screen flex items-center justify-center px-4">
+        <div class="max-w-md w-full">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Login Guru</h2>
+                    <p class="text-gray-600 mt-2">Akses Monitoring Hasil Voting</p>
+                </div>
+                
+                <form onsubmit="teacherLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username Guru</label>
+                        <input type="text" id="teacherUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" placeholder="guru">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="teacherPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity duration-200">
+                        🔑 Masuk ke Panel Guru
+                    </button>
+                </form>
+                
+                <button onclick="backToLogin()" class="w-full mt-4 text-gray-500 hover:text-gray-700 py-2">
+                    ← Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Form -->
+    <div id="adminLoginForm" class="hidden min-h-screen flex items-center justify-center px-4">
+        <div class="max-w-md w-full">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Login Admin</h2>
+                    <p class="text-gray-600 mt-2">Panel Kontrol Sistem Voting</p>
+                </div>
+                
+                <form onsubmit="adminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username Admin</label>
+                        <input type="text" id="adminUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="admin">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="adminPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="w-full admin-panel text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity duration-200">
+                        🔑 Masuk ke Panel Admin
+                    </button>
+                </form>
+                
+
+                
+                <button onclick="backToLogin()" class="w-full mt-4 text-gray-500 hover:text-gray-700 py-2">
+                    ← Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voting Interface -->
+    <div id="votingInterface" class="hidden fade-in">
+        <!-- Header dengan info siswa -->
+        <div class="bg-white shadow-sm border-b">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">E-Voting OSIS 2025/2026</h1>
+                    <p class="text-sm text-gray-600">Selamat datang, <span id="loggedStudentName"></span> (<span id="loggedStudentUsername"></span>)</p>
+                </div>
+                <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm">
+                    🚪 Keluar
+                </button>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 py-8">
+            <!-- Voting Status -->
+            <div class="text-center mb-8">
+                <div class="bg-white rounded-lg shadow-sm p-6 inline-block">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">🗳️ Pemilihan Ketua OSIS</h2>
+                    <p class="text-gray-600 mb-4">Pilih calon ketua OSIS favorit Anda</p>
+                    <div class="flex justify-center space-x-8 text-sm">
+                        <div>
+                            <span class="text-gray-500">Total Pemilih:</span>
+                            <span id="totalVoters" class="font-semibold text-blue-600 ml-1">0</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Sudah Memilih:</span>
+                            <span id="totalVoted" class="font-semibold text-green-600 ml-1">0</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Partisipasi:</span>
+                            <span id="participationRate" class="font-semibold text-purple-600 ml-1">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            <div id="successMessage" class="hidden success-message bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6 text-center">
+                <span class="font-semibold">✅ Terima kasih! Suara Anda telah berhasil dicatat.</span>
+            </div>
+
+            <!-- Kandidat Cards -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8" id="candidatesContainer">
+                <!-- Kandidat 1 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    <div class="relative">
+                        <div class="w-full h-64 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center overflow-hidden">
+                            <img id="photo-1" src="" alt="Foto Ahmad Rizki" class="w-full h-full object-cover" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.nextElementSibling.style.display='none';">
+                            <div class="w-full h-full flex items-center justify-center text-6xl">👨🎓</div>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Kandidat 1
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Ahmad Rizki Pratama</h3>
+                        <p class="text-sm text-gray-500 mb-2">Kelas XII-FARMASI | NIS: 2022001</p>
+                        <p class="text-gray-600 mb-4 text-sm">Visi: "Membangun OSIS yang inovatif dan peduli lingkungan"</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Perolehan Suara</span>
+                                <span id="votes-1">0 suara</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="progress-1" class="progress-bar bg-blue-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500 mt-1">
+                                <span id="percentage-1">0%</span>
+                            </div>
+                        </div>
+                        <button id="btn-1" onclick="vote(1)" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200">
+                            🗳️ Pilih Kandidat Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kandidat 2 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    <div class="relative">
+                        <div class="w-full h-64 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center overflow-hidden">
+                            <img id="photo-2" src="" alt="Foto Siti Nurhaliza" class="w-full h-full object-cover" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.nextElementSibling.style.display='none';">
+                            <div class="w-full h-full flex items-center justify-center text-6xl">👩🎓</div>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Kandidat 2
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Siti Nurhaliza</h3>
+                        <p class="text-sm text-gray-500 mb-2">Kelas XI-LAYANAN KESEHATAN | NIS: 2023015</p>
+                        <p class="text-gray-600 mb-4 text-sm">Visi: "OSIS yang kreatif dan mendukung prestasi siswa"</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Perolehan Suara</span>
+                                <span id="votes-2">0 suara</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="progress-2" class="progress-bar bg-green-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500 mt-1">
+                                <span id="percentage-2">0%</span>
+                            </div>
+                        </div>
+                        <button id="btn-2" onclick="vote(2)" class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200">
+                            🗳️ Pilih Kandidat Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kandidat 3 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    <div class="relative">
+                        <div class="w-full h-64 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center overflow-hidden">
+                            <img id="photo-3" src="" alt="Foto Budi Santoso" class="w-full h-full object-cover" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.nextElementSibling.style.display='none';">
+                            <div class="w-full h-full flex items-center justify-center text-6xl">👨🎓</div>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-purple-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Kandidat 3
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Budi Santoso</h3>
+                        <p class="text-sm text-gray-500 mb-2">Kelas XI-FARMASI | NIS: 2023008</p>
+                        <p class="text-gray-600 mb-4 text-sm">Visi: "OSIS yang solid dan mengutamakan kebersamaan"</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Perolehan Suara</span>
+                                <span id="votes-3">0 suara</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="progress-3" class="progress-bar bg-purple-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500 mt-1">
+                                <span id="percentage-3">0%</span>
+                            </div>
+                        </div>
+                        <button id="btn-3" onclick="vote(3)" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200">
+                            🗳️ Pilih Kandidat Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voting Stats -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">📊 Hasil Sementara</h2>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600" id="result-1">0</div>
+                        <div class="text-sm text-gray-600">Ahmad Rizki</div>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600" id="result-2">0</div>
+                        <div class="text-sm text-gray-600">Siti Nurhaliza</div>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg">
+                        <div class="text-2xl font-bold text-purple-600" id="result-3">0</div>
+                        <div class="text-sm text-gray-600">Budi Santoso</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Panel -->
+    <div id="teacherPanel" class="hidden fade-in">
+        <!-- Teacher Header -->
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold">👨‍🏫 E-Voting Guru</h1>
+                    <p class="text-sm opacity-90">Selamat datang, <span id="loggedTeacherName">Guru</span></p>
+                </div>
+                <button onclick="logout()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg text-sm">
+                    🚪 Keluar
+                </button>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 py-8">
+            <!-- Voting Status -->
+            <div class="text-center mb-8">
+                <div class="bg-white rounded-lg shadow-sm p-6 inline-block">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">🗳️ Pemilihan Ketua OSIS</h2>
+                    <p class="text-gray-600 mb-4">Pilih calon ketua OSIS favorit Anda</p>
+                    <div class="flex justify-center space-x-8 text-sm">
+                        <div>
+                            <span class="text-gray-500">Total Pemilih:</span>
+                            <span id="teacherTotalVoters" class="font-semibold text-blue-600 ml-1">0</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Sudah Memilih:</span>
+                            <span id="teacherTotalVoted" class="font-semibold text-green-600 ml-1">0</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Partisipasi:</span>
+                            <span id="teacherParticipationRate" class="font-semibold text-purple-600 ml-1">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success Message for Teacher -->
+            <div id="teacherSuccessMessage" class="hidden success-message bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6 text-center">
+                <span class="font-semibold">✅ Terima kasih! Suara Anda telah berhasil dicatat.</span>
+            </div>
+
+            <!-- Kandidat Cards for Teacher -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8" id="teacherCandidatesContainer">
+                <!-- Kandidat 1 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    <div class="relative">
+                        <div class="w-full h-64 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center overflow-hidden">
+                            <img id="teacherPhoto-1" src="" alt="Foto Ahmad Rizki" class="w-full h-full object-cover" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.nextElementSibling.style.display='none';">
+                            <div class="w-full h-full flex items-center justify-center text-6xl">👨🎓</div>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Kandidat 1
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2" id="teacherCandidateName1">Ahmad Rizki Pratama</h3>
+                        <p class="text-sm text-gray-500 mb-2" id="teacherCandidateDetails1">Kelas XII-FARMASI | NIS: 2022001</p>
+                        <p class="text-gray-600 mb-4 text-sm" id="teacherCandidateVision1">Visi: "Membangun OSIS yang inovatif dan peduli lingkungan"</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Perolehan Suara</span>
+                                <span id="teacherVotes-1">0 suara</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="teacherProgress-1" class="progress-bar bg-blue-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500 mt-1">
+                                <span id="teacherPercentage-1">0%</span>
+                            </div>
+                        </div>
+                        <button id="teacherBtn-1" onclick="teacherVote(1)" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200">
+                            🗳️ Pilih Kandidat Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kandidat 2 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    <div class="relative">
+                        <div class="w-full h-64 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center overflow-hidden">
+                            <img id="teacherPhoto-2" src="" alt="Foto Siti Nurhaliza" class="w-full h-full object-cover" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.nextElementSibling.style.display='none';">
+                            <div class="w-full h-full flex items-center justify-center text-6xl">👩🎓</div>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Kandidat 2
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2" id="teacherCandidateName2">Siti Nurhaliza</h3>
+                        <p class="text-sm text-gray-500 mb-2" id="teacherCandidateDetails2">Kelas XI-LAYANAN KESEHATAN | NIS: 2023015</p>
+                        <p class="text-gray-600 mb-4 text-sm" id="teacherCandidateVision2">Visi: "OSIS yang kreatif dan mendukung prestasi siswa"</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Perolehan Suara</span>
+                                <span id="teacherVotes-2">0 suara</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="teacherProgress-2" class="progress-bar bg-green-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500 mt-1">
+                                <span id="teacherPercentage-2">0%</span>
+                            </div>
+                        </div>
+                        <button id="teacherBtn-2" onclick="teacherVote(2)" class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200">
+                            🗳️ Pilih Kandidat Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kandidat 3 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    <div class="relative">
+                        <div class="w-full h-64 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center overflow-hidden">
+                            <img id="teacherPhoto-3" src="" alt="Foto Budi Santoso" class="w-full h-full object-cover" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.nextElementSibling.style.display='none';">
+                            <div class="w-full h-full flex items-center justify-center text-6xl">👨🎓</div>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-purple-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Kandidat 3
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2" id="teacherCandidateName3">Budi Santoso</h3>
+                        <p class="text-sm text-gray-500 mb-2" id="teacherCandidateDetails3">Kelas XI-FARMASI | NIS: 2023008</p>
+                        <p class="text-gray-600 mb-4 text-sm" id="teacherCandidateVision3">Visi: "OSIS yang solid dan mengutamakan kebersamaan"</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Perolehan Suara</span>
+                                <span id="teacherVotes-3">0 suara</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="teacherProgress-3" class="progress-bar bg-purple-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500 mt-1">
+                                <span id="teacherPercentage-3">0%</span>
+                            </div>
+                        </div>
+                        <button id="teacherBtn-3" onclick="teacherVote(3)" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200">
+                            🗳️ Pilih Kandidat Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voting Stats for Teacher -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">📊 Hasil Sementara</h2>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600" id="teacherResult-1">0</div>
+                        <div class="text-sm text-gray-600">Ahmad Rizki</div>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600" id="teacherResult-2">0</div>
+                        <div class="text-sm text-gray-600">Siti Nurhaliza</div>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg">
+                        <div class="text-2xl font-bold text-purple-600" id="teacherResult-3">0</div>
+                        <div class="text-sm text-gray-600">Budi Santoso</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="hidden fade-in">
+        <!-- Admin Header -->
+        <div class="admin-panel text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold">🛠️ Panel Admin E-Voting</h1>
+                    <p class="text-sm opacity-90">Kontrol Sistem Voting OSIS</p>
+                </div>
+                <button onclick="logout()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg text-sm">
+                    🚪 Keluar
+                </button>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 py-8">
+            <!-- Admin Stats -->
+            <div class="grid md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                    <div class="text-3xl font-bold text-blue-600" id="adminTotalVoters">0</div>
+                    <div class="text-sm text-gray-600">Total Siswa Terdaftar</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                    <div class="text-3xl font-bold text-green-600" id="adminTotalVoted">0</div>
+                    <div class="text-sm text-gray-600">Sudah Memilih</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-600" id="adminParticipation">0%</div>
+                    <div class="text-sm text-gray-600">Tingkat Partisipasi</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                    <div class="text-3xl font-bold text-orange-600" id="adminTotalVotes">0</div>
+                    <div class="text-sm text-gray-600">Total Suara</div>
+                </div>
+            </div>
+
+            <!-- Admin Controls -->
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">🎛️ Kontrol Sistem</h3>
+                    <div class="space-y-3">
+                        <button onclick="importVoterList()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 px-4 rounded-lg">
+                            📥 Import Daftar Pemilih
+                        </button>
+                        <button onclick="addVoterManual()" class="w-full bg-teal-500 hover:bg-teal-600 text-white py-2 px-4 rounded-lg">
+                            ➕ Tambah Pemilih Manual
+                        </button>
+                        <button onclick="downloadTemplate()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg text-sm">
+                            📄 Download Template CSV
+                        </button>
+                        <button onclick="exportResults()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg">
+                            📊 Export Hasil Voting
+                        </button>
+                        <button onclick="exportVoterList()" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg">
+                            📋 Export Daftar Pemilih
+                        </button>
+                        <button onclick="addTeacherManual()" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-2 px-4 rounded-lg">
+                            👨‍🏫 Tambah Guru Manual
+                        </button>
+                        <button onclick="importTeacherList()" class="w-full bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-lg">
+                            📥 Import Data Guru
+                        </button>
+                        <button onclick="exportTeacherList()" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-2 px-4 rounded-lg">
+                            📋 Export Data Guru
+                        </button>
+                        <button onclick="changeAdminPassword()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg">
+                            🔑 Ganti Password Admin
+                        </button>
+                        <button onclick="resetAllVotes()" class="w-full bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg">
+                            🗑️ Reset Semua Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">✏️ Edit Profil Kandidat</h3>
+                    <div class="space-y-3">
+                        <button onclick="editCandidate(1)" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg text-sm">
+                            ✏️ Edit Kandidat 1
+                        </button>
+                        <button onclick="editCandidate(2)" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg text-sm">
+                            ✏️ Edit Kandidat 2
+                        </button>
+                        <button onclick="editCandidate(3)" class="w-full bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-lg text-sm">
+                            ✏️ Edit Kandidat 3
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Results -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">📊 Hasil Real-time</h3>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <div class="text-3xl font-bold text-blue-600" id="adminResult1">0</div>
+                        <div class="text-sm text-gray-600 mb-2">Ahmad Rizki Pratama</div>
+                        <div class="text-xs text-gray-500" id="adminPercent1">0%</div>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <div class="text-3xl font-bold text-green-600" id="adminResult2">0</div>
+                        <div class="text-sm text-gray-600 mb-2">Siti Nurhaliza</div>
+                        <div class="text-xs text-gray-500" id="adminPercent2">0%</div>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg">
+                        <div class="text-3xl font-bold text-purple-600" id="adminResult3">0</div>
+                        <div class="text-sm text-gray-600 mb-2">Budi Santoso</div>
+                        <div class="text-xs text-gray-500" id="adminPercent3">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voter List -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">👥 Daftar Pemilih Terdaftar</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left">Username</th>
+                                <th class="px-4 py-2 text-left">Nama</th>
+                                <th class="px-4 py-2 text-left">Kelas</th>
+                                <th class="px-4 py-2 text-left">Status</th>
+                                <th class="px-4 py-2 text-left">Waktu Vote</th>
+                                <th class="px-4 py-2 text-left">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="voterListTable">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teacher List -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">👨‍🏫 Daftar Guru Terdaftar</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left">Username</th>
+                                <th class="px-4 py-2 text-left">Nama</th>
+                                <th class="px-4 py-2 text-left">NIP</th>
+                                <th class="px-4 py-2 text-left">Jabatan</th>
+                                <th class="px-4 py-2 text-left">Status</th>
+                                <th class="px-4 py-2 text-left">Waktu Vote</th>
+                                <th class="px-4 py-2 text-left">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherListTable">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let systemData = {
+            votes: { 1: 0, 2: 0, 3: 0 },
+            voters: JSON.parse(localStorage.getItem('votersList') || JSON.stringify([
+                // Kelas X-FARMASI (27 siswa)
+                {username: "ainy", password: "12345", name: "AINY RAHMATILLAH", class: "X-FARMASI"},
+                {username: "arini", password: "12345", name: "ARINI WELLA PUTRI", class: "X-FARMASI"},
+                {username: "fanesha", password: "12345", name: "FANESHA WEYFA", class: "X-FARMASI"},
+                {username: "fitri", password: "12345", name: "FITRI CAHYA RAMADHAN", class: "X-FARMASI"},
+                {username: "gelcy", password: "12345", name: "Gelcy Najla Shifwana", class: "X-FARMASI"},
+                {username: "gina", password: "12345", name: "GINA ANGGRAINY", class: "X-FARMASI"},
+                {username: "ginaya", password: "12345", name: "GINAYA AYUNDRA KAMILA", class: "X-FARMASI"},
+                {username: "hafizah", password: "12345", name: "HAFIZAH KHAIRANI", class: "X-FARMASI"},
+                {username: "jelvi", password: "12345", name: "JELVI WARDI ACHMAD", class: "X-FARMASI"},
+                {username: "kevhin", password: "12345", name: "KEVHIN PERDANA", class: "X-FARMASI"},
+                {username: "keyla", password: "12345", name: "KEYLA NUR AZIZAH", class: "X-FARMASI"},
+                {username: "khayla", password: "12345", name: "KHAYLA NAZWA ZAHRA", class: "X-FARMASI"},
+		        {username: "latifa", password: "12345", name: "LATIFA AZZAHIRA", class: "X-FARMASI"},
+                {username: "lulan", password: "12345", name: "LULAN NOVA RAIHANAH", class: "X-FARMASI"},
+                {username: "ibrahim", password: "12345", name: "Muhammad Ibrahim Muntaz", class: "X-FARMASI"},
+                {username: "nadia", password: "12345", name: "NADIA SAFWA", class: "X-FARMASI"},
+                {username: "nashif", password: "12345", name: "NASHIF DAANI SAPUTRA", class: "X-FARMASI"},
+                {username: "nur_aini", password: "12345", name: "NUR AINI", class: "X-FARMASI"},
+                {username: "shindi", password: "12345", name: "NUR SHINDI SANDARI", class: "X-FARMASI"},
+                {username: "putri_kurnia", password: "12345", name: "Putri Kurnia Reski", class: "X-FARMASI"},
+                {username: "sahara", password: "12345", name: "SAHARA SHAFITRI", class: "X-FARMASI"},
+                {username: "syariifah", password: "12345", name: "SYARIIFAH RAMADHANI", class: "X-FARMASI"},
+                {username: "syaurah", password: "12345", name: "Syaurah Azizi", class: "X-FARMASI"},
+                {username: "tiara", password: "12345", name: "TIARA ABELLIA PUTRI", class: "X-FARMASI"},
+                {username: "vilvi", password: "12345", name: "VILVI YOLANDA", class: "X-FARMASI"},
+                {username: "yaumil", password: "12345", name: "YAUMIL HAZIRA", class: "X-FARMASI"},
+                {username: "zahrani", password: "12345", name: "ZAHRANI SAKINAH", class: "X-FARMASI"},
+                
+                // Kelas X-LAYANAN KESEHATAN (21 siswa)
+                {username: "almira", password: "12345", name: "ALMIRA FALISHA", class: "X-LAYANAN KESEHATAN"},
+                {username: "assyifaul", password: "12345", name: "Assyifatul Hanifa", class: "X-LAYANAN KESEHATAN"},
+                {username: "celsi", password: "12345", name: "CELSI", class: "X-LAYANAN KESEHATAN"},
+                {username: "clarissa", password: "12345", name: "CLARISSA PUTRI", class: "X-LAYANAN KESEHATAN"},
+                {username: "cleo", password: "12345", name: "CLEO MALLEYQHEANO", class: "X-LAYANAN KESEHATAN"},
+                {username: "cut_mutia", password: "12345", name: "CUT MUTIA HAFIZAH", class: "X-LAYANAN KESEHATAN"},
+                {username: "fatih", password: "12345", name: "Faturrahman Al Fatih", class: "X-LAYANAN KESEHATAN"},
+                {username: "giovani", password: "12345", name: "GIOVANI", class: "X-LAYANAN KESEHATAN"},
+                {username: "hafis", password: "12345", name: "HADRAT AULIA HAFIS", class: "X-LAYANAN KESEHATAN"},
+                {username: "syakirah", password: "12345", name: "HAZIMAH ESA SYAKIRAH", class: "X-LAYANAN KESEHATAN"},
+                {username: "isabela", password: "12345", name: "ISABELA", class: "X-LAYANAN KESEHATAN"},
+                {username: "khairanisa", password: "12345", name: "KHAIRANISA", class: "X-LAYANAN KESEHATAN"},
+                {username: "naura", password: "12345", name: "NAURA RAMADANI", class: "X-LAYANAN KESEHATAN"},
+                {username: "qummairah", password: "12345", name: "Qummairah Yazid", class: "X-LAYANAN KESEHATAN"},
+                {username: "reva", password: "12345", name: "REVA NURRAHMA", class: "X-LAYANAN KESEHATAN"},
+                {username: "salsa", password: "12345", name: "Salsa Dwi Ananda", class: "X-LAYANAN KESEHATAN"},
+                {username: "melani", password: "12345", name: "SRI MELANI PUTRI", class: "X-LAYANAN KESEHATAN"},
+		        {username: "tessa", password: "12345", name: "Tessa Aulia Edita", class: "X-LAYANAN KESEHATAN"},
+                {username: "ulfi", password: "12345", name: "ULFI HAFIFAH ZABRINA", class: "X-LAYANAN KESEHATAN"},
+                {username: "wahyuda", password: "12345", name: "WAHYUDA", class: "X-LAYANAN KESEHATAN"},
+		        {username: "zahara", password: "12345", name: "ZAHARA SALSABILA", class: "X-LAYANAN KESEHATAN"},
+                
+                // Kelas XI-FARMASI (15 siswa)
+                {username: "menya", password: "12345", name: "AULIA MENYA RAMADHANI", class: "XI-FARMASI"},
+                {username: "adam", password: "12345", name: "BANUSABDATUL ADAM", class: "XI-FARMASI"},
+                {username: "davin", password: "12345", name: "DAVIN", class: "XI-FARMASI"},
+                {username: "davva", password: "12345", name: "DAVVA APRINIANDI", class: "XI-FARMASI"},
+                {username: "ghumaysa", password: "12345", name: "Ghumaysa Gul E Rana Arifin", class: "XI-FARMASI"},
+                {username: "haura", password: "12345", name: "HAURA AZZAHIRA", class: "XI-FARMASI"},
+                {username: "kesi", password: "12345", name: "Kesi Rahayu Putri", class: "XI-FARMASI"},
+                {username: "khalda", password: "12345", name: "KHALDA DURATUL HIKMAH", class: "XI-FARMASI"},
+                {username: "kirana", password: "12345", name: "Kirana Queen", class: "XI-FARMASI"},
+                {username: "latifahtul", password: "12345", name: "LATIFAHTUL QALBI", class: "XI-FARMASI"},
+                {username: "agif", password: "12345", name: "Muhammad Agifran", class: "XI-FARMASI"},
+                {username: "alif", password: "12345", name: "MUHAMMAD ALIF", class: "XI-FARMASI"},
+                {username: "nasywa", password: "12345", name: "NASYWA RAMADHANI", class: "XI-FARMASI"},
+                {username: "uruwatul", password: "12345", name: "URUWATUL LAILA USKA", class: "XI-FARMASI"},
+                {username: "zakiah", password: "12345", name: "ZAKIAH MULYA PUTRI", class: "XI-FARMASI"},
+                
+                // Kelas XI-LAYANAN KESEHATAN (17 siswa)
+                {username: "mona", password: "12345", name: "AFRILLIA MONA LESTARI", class: "XI-LAYANAN KESEHATAN"},
+                {username: "chaza", password: "12345", name: "CHAZA BILBINA NUGRAHA", class: "XI-LAYANAN KESEHATAN"},
+                {username: "fitriani", password: "12345", name: "FITRIANI", class: "XI-LAYANAN KESEHATAN"},
+                {username: "intan", password: "12345", name: "Intan Febriani", class: "XI-LAYANAN KESEHATAN"},
+                {username: "fauziah", password: "12345", name: "KHAIRUNNISA DWI FAUZIAH", class: "XI-LAYANAN KESEHATAN"},
+                {username: "maharani", password: "12345", name: "MAHARANI GUCI", class: "XI-LAYANAN KESEHATAN"},
+                {username: "maqayla", password: "12345", name: "MAQAYLABILQI AQUINA", class: "XI-LAYANAN KESEHATAN"},
+                {username: "mutiara", password: "12345", name: "Mutiara", class: "XI-LAYANAN KESEHATAN"},
+                {username: "nabila", password: "12345", name: "NABILA IRFANI", class: "XI-LAYANAN KESEHATAN"},
+                {username: "nadira", password: "12345", name: "NADIRA TRI RAHAYU", class: "XI-LAYANAN KESEHATAN"},
+                {username: "nadiya", password: "12345", name: "NADIYA PUTRI", class: "XI-LAYANAN KESEHATAN"},
+                {username: "putri", password: "12345", name: "PUTRI NURHALIZA", class: "XI-LAYANAN KESEHATAN"},
+                {username: "rendra", password: "12345", name: "RENDRA ARMANDO RUIQUISTA", class: "XI-LAYANAN KESEHATAN"},
+                {username: "syahrima", password: "12345", name: "SYAHRI MAULIDAH", class: "XI-LAYANAN KESEHATAN"},
+                {username: "zhety", password: "12345", name: "SYARFILLA ZHETY", class: "XI-LAYANAN KESEHATAN"},
+                {username: "zahratul", password: "12345", name: "ZAHRATUL JANNAH", class: "XI-LAYANAN KESEHATAN"},
+                {username: "zenna", password: "12345", name: "Zenna Annisa Fitri", class: "XI-LAYANAN KESEHATAN"},
+                
+                // Kelas XII-FARMASI (11 siswa)
+                {username: "annisa_kifli", password: "12345", name: "ANNISA KIFLI", class: "XII-FARMASI"},
+                {username: "miftahul", password: "12345", name: "MIFTAHUL JANNAH", class: "XII-FARMASI"},
+                {username: "nur_azilah", password: "12345", name: "Nur Azilah Fitri", class: "XII-FARMASI"},
+                {username: "rasya", password: "12345", name: "Rasya Adrianto", class: "XII-FARMASI"},
+                {username: "reisya", password: "12345", name: "REISYA ARIANTI", class: "XII-FARMASI"},
+                {username: "reva_nur", password: "12345", name: "Reva Nurhasanah", class: "XII-FARMASI"},
+                {username: "rhea", password: "12345", name: "RHEA LAZAREIMA", class: "XII-FARMASI"},
+                {username: "syarifah", password: "12345", name: "Syarifah Wulandari", class: "XII-FARMASI"},
+                {username: "adinda", password: "12345", name: "SYARIFATUL ADINDA", class: "XII-FARMASI"},
+                {username: "tasya", password: "12345", name: "Tasya Assalis Fidira", class: "XII-FARMASI"},
+                {username: "yulia", password: "12345", name: "Yulia Safitri", class: "XII-FARMASI"},
+                
+                // Kelas XII-ASISTEN KEPERAWATAN (10 siswa)
+                {username: "alma", password: "12345", name: "Alma Khairunnisa", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "celsi_nofelia", password: "12345", name: "CELSI NOFELIA", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "hakim", password: "12345", name: "FAHRUL HAKIM", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "laila", password: "12345", name: "Laila Aditya Putri", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "marsy", password: "12345", name: "MARSY DWI PUTRI", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "moza", password: "12345", name: "MOZA ERINA SAFITRI", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "nurul", password: "12345", name: "Nurul Hasanah", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "rindu", password: "12345", name: "Rindu Mutiara Zabadi", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "tama", password: "12345", name: "Septa Mahesa Pratama", class: "XII-ASISTEN KEPERAWATAN"},
+                {username: "velly", password: "12345", name: "Vellycia Rimelga", class: "XII-ASISTEN KEPERAWATAN"},
+                
+            ])),
+            teachers: JSON.parse(localStorage.getItem('teachersList') || JSON.stringify([
+                {username: "resmita", password: "12345", name: "Resmita, S.Pd, M.Pd.T", nip: "197107011997022003", subject: "Kepala Sekolah"},
+                {username: "nailal_husna", password: "12345", name: "Nailal Husna, S.ST", nip: "1151768669230323", subject: "Wakil Sarpras dan Wakil Kurikulum"},
+                {username: "nofri", password: "12345", name: "Nofri YY Kurnia, S.Farm", nip: "9459774675130203", subject: "Wakil Kesiswaan dan Wakil Humas"},
+		        {username: "afify", password: "12345", name: "Aisyah Afify, S.Pd", nip: "-", subject: "Bendahara"},
+                {username: "elni", password: "12345", name: "Elni Yesita, S.Pd", nip: "197811032023212003", subject: "Kepala Pustaka"},
+                {username: "aisyah", password: "12345", name: "Siti Aisyah, S.Pd", nip: "0443771672230363", subject: "Kepala Labor"},
+		        {username: "ocha", password: "12345", name: "Ocha Raganata Kesuma, S.Kom", nip: "-", subject: "Kepala Tata Usaha"},
+                {username: "farhan", password: "12345", name: "Farhan Yassar Fitrizal, S.Kom", nip: "-", subject: "Operator Sekolah"},
+                {username: "rizky", password: "12345", name: "Rizky Rahmayeni, S.Pd", nip: "198904292024212013", subject: "Guru"},
+                {username: "andri", password: "12345", name: "Noveliandri, S.Pd", nip: "199011232024211008", subject: "Guru"},
+                {username: "umi_kalsum", password: "12345", name: "Umi Kalsum, S.Pd", nip: "9734766667230262", subject: "Guru"},
+                {username: "fera", password: "12345", name: "Ns Fera Desfina", nip: "7559766667230283", subject: "Guru"},
+                {username: "riri", password: "12345", name: "Hidayatul Khairi, S.Pd", nip: "6449773674230242", subject: "Guru"},
+                {username: "annisa", password: "12345", name: "Annisa, S.Pd", nip: "-", subject: "Guru"},
+                {username: "ria_anggraini", password: "12345", name: "Ria Anggraini, S.ST", nip: "-", subject: "Guru"},
+                {username: "jeri", password: "12345", name: "Jeri Ichbal, S.Pd", nip: "-", subject: "Guru"},
+                {username: "putri_aisyah", password: "12345", name: "Putri Aisyah, S.Kep", nip: "-", subject: "Guru"},
+                {username: "wina", password: "12345", name: "Wina Koradifa, S.Farm", nip: "-", subject: "Guru"},
+            ])),
+            votedStudents: JSON.parse(localStorage.getItem('votedStudents') || '[]'),
+            candidatePhotos: JSON.parse(localStorage.getItem('candidatePhotos') || '{}'),
+            adminPassword: localStorage.getItem('adminPassword') || 'admin123',
+            teacherPassword: localStorage.getItem('teacherPassword') || 'guru123',
+            candidates: JSON.parse(localStorage.getItem('candidatesData') || JSON.stringify({
+                1: {
+                name: "GHUMAYSA GUL E RANA ARIFIN",
+                class: "XI-FARMASI",
+                vision: "Membangun OSIS yang inovatif dan peduli lingkungan"
+                    },
+                2: {
+                name: "AULIA MENYA RAMADHANI",
+                class: "XI-FARMASI",
+                vision: "OSIS yang kreatif dan mendukung prestasi siswa"
+                    },
+                3: {
+                name: "NABILA IRFANI",
+                class: "XI-LAYANAN KESEHATAN", 
+                vision: "OSIS yang solid dan mengutamakan kebersamaan"
+                    }
+            }))
+        };
+
+        let currentUser = null;
+        let userRole = null;
+
+        // Initialize system
+        function initSystem() {
+            // Load saved data
+            const savedVotes = localStorage.getItem('votingResults');
+            if (savedVotes) {
+                systemData.votes = JSON.parse(savedVotes);
+            }
+            
+            // Load candidate photos
+            for (let i = 1; i <= 3; i++) {
+                if (systemData.candidatePhotos[i]) {
+                    const img = document.getElementById(`photo-${i}`);
+                    if (img) {
+                        img.src = systemData.candidatePhotos[i];
+                    }
+                }
+            }
+            
+            updateCandidateDisplays();
+            updateAllDisplays();
+        }
+
+        // Update candidate information displays
+        function updateCandidateDisplays() {
+            for (let i = 1; i <= 3; i++) {
+                const candidate = systemData.candidates[i];
+                if (candidate) {
+                    // Update candidate card
+                    const nameEl = document.querySelector(`#candidatesContainer > div:nth-child(${i}) h3`);
+                    const detailsEl = document.querySelector(`#candidatesContainer > div:nth-child(${i}) .text-sm.text-gray-500`);
+                    const visionEl = document.querySelector(`#candidatesContainer > div:nth-child(${i}) .text-gray-600.mb-4`);
+                    
+                    if (nameEl) nameEl.textContent = candidate.name;
+                    if (detailsEl) detailsEl.textContent = `Kelas ${candidate.class} | NIS: ${candidate.nis}`;
+                    if (visionEl) visionEl.textContent = `Visi: "${candidate.vision}"`;
+                    
+                    // Update results section
+                    const resultNameEl = document.querySelector(`#candidatesContainer ~ .bg-white .grid > div:nth-child(${i}) .text-sm`);
+                    if (resultNameEl) resultNameEl.textContent = candidate.name.split(' ')[0] + ' ' + candidate.name.split(' ')[1];
+                    
+                    // Update admin results
+                    const adminResultNameEl = document.querySelector(`#adminResult${i} ~ .text-sm`);
+                    if (adminResultNameEl) adminResultNameEl.textContent = candidate.name;
+                }
+            }
+        }
+
+        // Login Functions
+        function showStudentLogin() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('studentLoginForm').classList.remove('hidden');
+        }
+
+        function showTeacherLogin() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('teacherLoginForm').classList.remove('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+        }
+
+        function backToLogin() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('studentLoginForm').classList.add('hidden');
+            document.getElementById('teacherLoginForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+        }
+
+        function studentLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('studentUsername').value.trim();
+            const password = document.getElementById('studentPassword').value.trim();
+            
+            // Validasi input
+            if (!username || !password) {
+                showMessage("⚠️ Username dan password harus diisi!", "warning");
+                return;
+            }
+            
+            // Cari siswa berdasarkan username dan password
+            const existingVoter = systemData.voters.find(voter => 
+                voter.username === username && voter.password === password
+            );
+            
+            if (!existingVoter) {
+                showMessage("⚠️ Username atau password salah!", "warning");
+                return;
+            }
+            
+            // Cek apakah sudah pernah vote
+            const hasVoted = systemData.votedStudents.some(student => student.username === username);
+            if (hasVoted) {
+                showMessage("⚠️ Anda sudah pernah melakukan voting!", "warning");
+                return;
+            }
+            
+            // Login berhasil
+            currentUser = { 
+                username: username, 
+                name: existingVoter.name, 
+                class: existingVoter.class 
+            };
+            userRole = 'student';
+            
+            document.getElementById('loggedStudentName').textContent = existingVoter.name;
+            document.getElementById('loggedStudentUsername').textContent = username;
+            
+            showVotingInterface();
+        }
+
+        function teacherLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('teacherUsername').value.trim();
+            const password = document.getElementById('teacherPassword').value.trim();
+            
+            // Validasi input
+            if (!username || !password) {
+                showMessage("⚠️ Username dan password harus diisi!", "warning");
+                return;
+            }
+            
+            // Cari guru berdasarkan username dan password
+            const existingTeacher = systemData.teachers.find(teacher => 
+                teacher.username === username && teacher.password === password
+            );
+            
+            if (!existingTeacher) {
+                showMessage("⚠️ Username atau password salah!", "warning");
+                return;
+            }
+            
+            // Login berhasil
+            currentUser = { 
+                username: username, 
+                name: existingTeacher.name, 
+                nip: existingTeacher.nip,
+                subject: existingTeacher.subject
+            };
+            userRole = 'teacher';
+            
+            document.getElementById('loggedTeacherName').textContent = existingTeacher.name;
+            showTeacherPanel();
+        }
+
+        function adminLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            // Simple admin validation (in real system, this would be more secure)
+            if (username === 'admin' && password === systemData.adminPassword) {
+                currentUser = { username: 'admin' };
+                userRole = 'admin';
+                showAdminPanel();
+            } else {
+                showMessage("⚠️ Username atau password salah!", "warning");
+            }
+        }
+
+        function showVotingInterface() {
+            hideAllScreens();
+            document.getElementById('votingInterface').classList.remove('hidden');
+            
+            // Reset button states untuk user baru
+            resetVotingButtons();
+            
+            // Cek apakah user sudah pernah vote
+            const hasVoted = systemData.votedStudents.some(student => student.username === currentUser.username);
+            if (hasVoted) {
+                const votedStudent = systemData.votedStudents.find(student => student.username === currentUser.username);
+                disableAllButtonsAfterVote(votedStudent.votedFor);
+            }
+            
+            updateAllDisplays();
+        }
+
+        function resetVotingButtons() {
+            // Reset semua tombol ke keadaan awal
+            for (let i = 1; i <= 3; i++) {
+                const button = document.getElementById(`btn-${i}`);
+                button.disabled = false;
+                button.classList.remove('voted', 'opacity-50');
+                button.innerHTML = '🗳️ Pilih Kandidat Ini';
+            }
+        }
+
+        function disableAllButtonsAfterVote(votedFor) {
+            // Disable semua tombol dan tampilkan status
+            for (let i = 1; i <= 3; i++) {
+                const button = document.getElementById(`btn-${i}`);
+                button.disabled = true;
+                
+                if (i == votedFor) {
+                    button.classList.add('voted');
+                    button.innerHTML = '✅ Suara Tercatat';
+                } else {
+                    button.classList.add('opacity-50');
+                    button.innerHTML = '🚫 Voting Selesai';
+                }
+            }
+        }
+
+        function showTeacherPanel() {
+            hideAllScreens();
+            document.getElementById('teacherPanel').classList.remove('hidden');
+            updateTeacherPanel();
+            
+            // Reset button states untuk guru baru
+            resetTeacherVotingButtons();
+            
+            // Cek apakah guru sudah pernah vote
+            const hasVoted = systemData.votedStudents.some(student => student.username === currentUser.username);
+            if (hasVoted) {
+                const votedTeacher = systemData.votedStudents.find(student => student.username === currentUser.username);
+                disableAllTeacherButtonsAfterVote(votedTeacher.votedFor);
+            }
+            
+            updateTeacherCandidateDisplays();
+        }
+
+        function showAdminPanel() {
+            hideAllScreens();
+            document.getElementById('adminPanel').classList.remove('hidden');
+            updateAdminPanel();
+        }
+
+        function hideAllScreens() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('studentLoginForm').classList.add('hidden');
+            document.getElementById('teacherLoginForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+            document.getElementById('votingInterface').classList.add('hidden');
+            document.getElementById('teacherPanel').classList.add('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+        }
+
+        function logout() {
+            currentUser = null;
+            userRole = null;
+            hideAllScreens();
+            document.getElementById('loginScreen').classList.remove('hidden');
+            
+            // Clear form inputs
+            document.getElementById('studentUsername').value = '';
+            document.getElementById('studentPassword').value = '';
+            document.getElementById('teacherUsername').value = '';
+            document.getElementById('teacherPassword').value = '';
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function updateTeacherPanel() {
+            const totalVoters = systemData.voters.length + 1; // +1 untuk guru
+            const totalVoted = systemData.votedStudents.length;
+            const totalVotes = systemData.votes[1] + systemData.votes[2] + systemData.votes[3];
+            const participationRate = totalVoters > 0 ? Math.round((totalVoted / totalVoters) * 100) : 0;
+
+            // Update teacher stats
+            document.getElementById('teacherTotalVoters').textContent = totalVoters;
+            document.getElementById('teacherTotalVoted').textContent = totalVoted;
+            document.getElementById('teacherParticipationRate').textContent = participationRate + '%';
+
+            // Update teacher voting interface
+            updateTeacherVotingDisplay();
+        }
+
+        function updateTeacherVotingDisplay() {
+            const totalVotes = systemData.votes[1] + systemData.votes[2] + systemData.votes[3];
+
+            // Update candidate results for teacher
+            for (let i = 1; i <= 3; i++) {
+                const voteCount = systemData.votes[i];
+                const percentage = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+
+                const votesEl = document.getElementById(`teacherVotes-${i}`);
+                const resultEl = document.getElementById(`teacherResult-${i}`);
+                const progressEl = document.getElementById(`teacherProgress-${i}`);
+                const percentageEl = document.getElementById(`teacherPercentage-${i}`);
+
+                if (votesEl) votesEl.textContent = `${voteCount} suara`;
+                if (resultEl) resultEl.textContent = voteCount;
+                if (progressEl) progressEl.style.width = `${percentage}%`;
+                if (percentageEl) percentageEl.textContent = `${percentage}%`;
+            }
+        }
+
+        function updateTeacherCandidateDisplays() {
+            for (let i = 1; i <= 3; i++) {
+                const candidate = systemData.candidates[i];
+                if (candidate) {
+                    // Update teacher candidate displays
+                    const nameEl = document.getElementById(`teacherCandidateName${i}`);
+                    const detailsEl = document.getElementById(`teacherCandidateDetails${i}`);
+                    const visionEl = document.getElementById(`teacherCandidateVision${i}`);
+                    
+                    if (nameEl) nameEl.textContent = candidate.name;
+                    if (detailsEl) detailsEl.textContent = `Kelas ${candidate.class} | NIS: ${candidate.nis}`;
+                    if (visionEl) visionEl.textContent = `Visi: "${candidate.vision}"`;
+                    
+                    // Update teacher photos
+                    if (systemData.candidatePhotos[i]) {
+                        const img = document.getElementById(`teacherPhoto-${i}`);
+                        if (img) {
+                            img.src = systemData.candidatePhotos[i];
+                        }
+                    }
+                }
+            }
+        }
+
+        function resetTeacherVotingButtons() {
+            // Reset semua tombol guru ke keadaan awal
+            for (let i = 1; i <= 3; i++) {
+                const button = document.getElementById(`teacherBtn-${i}`);
+                if (button) {
+                    button.disabled = false;
+                    button.classList.remove('voted', 'opacity-50');
+                    button.innerHTML = '🗳️ Pilih Kandidat Ini';
+                }
+            }
+        }
+
+        function disableAllTeacherButtonsAfterVote(votedFor) {
+            // Disable semua tombol guru dan tampilkan status
+            for (let i = 1; i <= 3; i++) {
+                const button = document.getElementById(`teacherBtn-${i}`);
+                if (button) {
+                    button.disabled = true;
+                    
+                    if (i == votedFor) {
+                        button.classList.add('voted');
+                        button.innerHTML = '✅ Suara Tercatat';
+                    } else {
+                        button.classList.add('opacity-50');
+                        button.innerHTML = '🚫 Voting Selesai';
+                    }
+                }
+            }
+        }
+
+        function teacherVote(candidateId) {
+            if (!currentUser || userRole !== 'teacher') {
+                showTeacherMessage("⚠️ Anda harus login sebagai guru!", "warning");
+                return;
+            }
+            
+            // Cek apakah guru sudah vote
+            const hasVoted = systemData.votedStudents.some(student => student.username === currentUser.username);
+            if (hasVoted) {
+                showTeacherMessage("⚠️ Anda sudah memberikan suara sebelumnya!", "warning");
+                return;
+            }
+
+            // Record vote
+            systemData.votes[candidateId]++;
+            systemData.votedStudents.push({
+                username: currentUser.username,
+                name: currentUser.name,
+                class: 'GURU',
+                votedFor: candidateId,
+                votedAt: new Date().toISOString()
+            });
+
+            // Save to localStorage
+            localStorage.setItem('votingResults', JSON.stringify(systemData.votes));
+            localStorage.setItem('votedStudents', JSON.stringify(systemData.votedStudents));
+
+            // Update UI
+            const button = document.getElementById(`teacherBtn-${candidateId}`);
+            if (button) {
+                button.classList.add('voted');
+                button.innerHTML = '✅ Suara Tercatat';
+                button.disabled = true;
+            }
+
+            // Disable other buttons
+            for (let i = 1; i <= 3; i++) {
+                if (i !== candidateId) {
+                    const otherButton = document.getElementById(`teacherBtn-${i}`);
+                    if (otherButton) {
+                        otherButton.disabled = true;
+                        otherButton.classList.add('opacity-50');
+                        otherButton.innerHTML = '🚫 Voting Selesai';
+                    }
+                }
+            }
+
+            updateTeacherVotingDisplay();
+            updateAllDisplays();
+            showTeacherMessage("✅ Terima kasih! Suara Anda telah berhasil dicatat.", "success");
+
+            // Animation
+            const card = button.closest('.bg-white');
+            if (card) {
+                card.classList.add('vote-animation');
+            }
+        }
+
+        function showTeacherMessage(message, type) {
+            const messageDiv = document.getElementById('teacherSuccessMessage');
+            if (messageDiv) {
+                messageDiv.innerHTML = `<span class="font-semibold">${message}</span>`;
+                messageDiv.className = `success-message border px-4 py-3 rounded-lg mb-6 text-center ${
+                    type === 'success' ? 'bg-green-100 border-green-400 text-green-700' : 
+                    'bg-yellow-100 border-yellow-400 text-yellow-700'
+                }`;
+                messageDiv.classList.remove('hidden');
+
+                setTimeout(() => {
+                    messageDiv.classList.add('hidden');
+                }, 5000);
+            }
+        }
+
+        function updateClassProgress() {
+            const classStats = {};
+            
+            // Initialize class stats
+            const classes = ['X-FARMASI', 'X-LAYANAN KESEHATAN', 'XI-FARMASI', 'XI-LAYANAN KESEHATAN', 'XII-FARMASI', 'XII-ASISTEN KEPERAWATAN'];
+            classes.forEach(className => {
+                classStats[className] = { total: 0, voted: 0 };
+            });
+            
+            // Count voters per class
+            systemData.voters.forEach(voter => {
+                if (classStats[voter.class]) {
+                    classStats[voter.class].total++;
+                }
+            });
+            
+            // Count voted students per class
+            systemData.votedStudents.forEach(student => {
+                if (classStats[student.class]) {
+                    classStats[student.class].voted++;
+                }
+            });
+            
+            // Generate HTML for class progress
+            const container = document.getElementById('classProgressContainer');
+            container.innerHTML = '';
+            
+            Object.keys(classStats).forEach(className => {
+                const stats = classStats[className];
+                const percentage = stats.total > 0 ? Math.round((stats.voted / stats.total) * 100) : 0;
+                
+                const progressDiv = document.createElement('div');
+                progressDiv.className = 'flex items-center justify-between p-4 bg-gray-50 rounded-lg';
+                progressDiv.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium text-gray-800">${className}</span>
+                            <span class="text-sm text-gray-600">${stats.voted}/${stats.total} siswa</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                    <div class="ml-4 text-right">
+                        <div class="text-lg font-bold text-emerald-600">${percentage}%</div>
+                    </div>
+                `;
+                container.appendChild(progressDiv);
+            });
+        }
+
+        function updateTeacherActivity() {
+            const tbody = document.getElementById('teacherActivityTable');
+            tbody.innerHTML = '';
+            
+            // Sort voted students by time (newest first)
+            const sortedVotes = [...systemData.votedStudents].sort((a, b) => 
+                new Date(b.votedAt) - new Date(a.votedAt)
+            );
+            
+            // Show last 10 activities
+            sortedVotes.slice(0, 10).forEach(student => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                
+                const voteTime = new Date(student.votedAt).toLocaleString('id-ID', {
+                    day: '2-digit',
+                    month: '2-digit', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2 text-xs text-gray-600">${voteTime}</td>
+                    <td class="px-4 py-2">${student.name}</td>
+                    <td class="px-4 py-2 text-sm">${student.class}</td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">
+                            ✅ Sudah Memilih
+                        </span>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            if (sortedVotes.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="4" class="px-4 py-8 text-center text-gray-500">
+                        Belum ada aktivitas voting
+                    </td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        // Voting Functions
+        function vote(candidateId) {
+            if (!currentUser || userRole !== 'student') {
+                showMessage("⚠️ Anda harus login sebagai siswa!", "warning");
+                return;
+            }
+            
+            // Cek apakah sudah vote
+            const hasVoted = systemData.votedStudents.some(student => student.username === currentUser.username);
+            if (hasVoted) {
+                showMessage("⚠️ Anda sudah memberikan suara sebelumnya!", "warning");
+                return;
+            }
+
+            // Record vote
+            systemData.votes[candidateId]++;
+            systemData.votedStudents.push({
+                username: currentUser.username,
+                name: currentUser.name,
+                class: currentUser.class,
+                votedFor: candidateId,
+                votedAt: new Date().toISOString()
+            });
+
+            // Save to localStorage
+            localStorage.setItem('votingResults', JSON.stringify(systemData.votes));
+            localStorage.setItem('votedStudents', JSON.stringify(systemData.votedStudents));
+
+            // Update UI
+            const button = document.getElementById(`btn-${candidateId}`);
+            button.classList.add('voted');
+            button.innerHTML = '✅ Suara Tercatat';
+            button.disabled = true;
+
+            // Disable other buttons
+            for (let i = 1; i <= 3; i++) {
+                if (i !== candidateId) {
+                    const otherButton = document.getElementById(`btn-${i}`);
+                    otherButton.disabled = true;
+                    otherButton.classList.add('opacity-50');
+                    otherButton.innerHTML = '🚫 Voting Selesai';
+                }
+            }
+
+            updateAllDisplays();
+            showMessage("✅ Terima kasih! Suara Anda telah berhasil dicatat.", "success");
+
+            // Animation
+            const card = button.closest('.bg-white');
+            card.classList.add('vote-animation');
+        }
+
+        // Display Updates
+        function updateAllDisplays() {
+            const totalVoters = systemData.voters.length;
+            const totalVoted = systemData.votedStudents.length;
+            const totalVotes = systemData.votes[1] + systemData.votes[2] + systemData.votes[3];
+            const participationRate = totalVoters > 0 ? Math.round((totalVoted / totalVoters) * 100) : 0;
+
+            // Update voting interface
+            const totalVotersEl = document.getElementById('totalVoters');
+            const totalVotedEl = document.getElementById('totalVoted');
+            const participationEl = document.getElementById('participationRate');
+            
+            if (totalVotersEl) totalVotersEl.textContent = totalVoters;
+            if (totalVotedEl) totalVotedEl.textContent = totalVoted;
+            if (participationEl) participationEl.textContent = participationRate + '%';
+
+            // Update candidate results
+            for (let i = 1; i <= 3; i++) {
+                const voteCount = systemData.votes[i];
+                const percentage = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+
+                const votesEl = document.getElementById(`votes-${i}`);
+                const resultEl = document.getElementById(`result-${i}`);
+                const progressEl = document.getElementById(`progress-${i}`);
+                const percentageEl = document.getElementById(`percentage-${i}`);
+
+                if (votesEl) votesEl.textContent = `${voteCount} suara`;
+                if (resultEl) resultEl.textContent = voteCount;
+                if (progressEl) progressEl.style.width = `${percentage}%`;
+                if (percentageEl) percentageEl.textContent = `${percentage}%`;
+            }
+        }
+
+        function updateAdminPanel() {
+            const totalVoters = systemData.voters.length + systemData.teachers.length;
+            const totalVoted = systemData.votedStudents.length;
+            const totalVotes = systemData.votes[1] + systemData.votes[2] + systemData.votes[3];
+            const participationRate = totalVoters > 0 ? Math.round((totalVoted / totalVoters) * 100) : 0;
+
+            // Update admin stats
+            document.getElementById('adminTotalVoters').textContent = totalVoters;
+            document.getElementById('adminTotalVoted').textContent = totalVoted;
+            document.getElementById('adminParticipation').textContent = participationRate + '%';
+            document.getElementById('adminTotalVotes').textContent = totalVotes;
+
+            // Update admin results
+            for (let i = 1; i <= 3; i++) {
+                const voteCount = systemData.votes[i];
+                const percentage = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+
+                document.getElementById(`adminResult${i}`).textContent = voteCount;
+                document.getElementById(`adminPercent${i}`).textContent = `${percentage}%`;
+            }
+
+            // Update voter list table
+            updateVoterTable();
+            updateTeacherTable();
+        }
+
+        function updateVoterTable() {
+            const tbody = document.getElementById('voterListTable');
+            tbody.innerHTML = '';
+
+            systemData.voters.forEach(voter => {
+                const votedStudent = systemData.votedStudents.find(v => v.username === voter.username);
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">${voter.username}</td>
+                    <td class="px-4 py-2">${voter.name}</td>
+                    <td class="px-4 py-2">${voter.class}</td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 rounded-full text-xs ${votedStudent ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${votedStudent ? '✅ Sudah Vote' : '⏳ Belum Vote'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2 text-xs text-gray-500">
+                        ${votedStudent ? new Date(votedStudent.votedAt).toLocaleString('id-ID') : '-'}
+                    </td>
+                    <td class="px-4 py-2">
+                        <div class="flex gap-1">
+                            ${votedStudent ? `<button onclick="resetStudentVote('${voter.username}')" class="bg-orange-500 hover:bg-orange-600 text-white px-2 py-1 rounded text-xs">Reset</button>` : ''}
+                            <button onclick="deleteVoter('${voter.username}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">Hapus</button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateTeacherTable() {
+            const tbody = document.getElementById('teacherListTable');
+            tbody.innerHTML = '';
+
+            systemData.teachers.forEach(teacher => {
+                const votedTeacher = systemData.votedStudents.find(v => v.username === teacher.username);
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">${teacher.username}</td>
+                    <td class="px-4 py-2">${teacher.name}</td>
+                    <td class="px-4 py-2">${teacher.nip}</td>
+                    <td class="px-4 py-2">${teacher.subject}</td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 rounded-full text-xs ${votedTeacher ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${votedTeacher ? '✅ Sudah Vote' : '⏳ Belum Vote'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2 text-xs text-gray-500">
+                        ${votedTeacher ? new Date(votedTeacher.votedAt).toLocaleString('id-ID') : '-'}
+                    </td>
+                    <td class="px-4 py-2">
+                        <div class="flex gap-1">
+                            ${votedTeacher ? `<button onclick="resetTeacherVote('${teacher.username}')" class="bg-orange-500 hover:bg-orange-600 text-white px-2 py-1 rounded text-xs">Reset</button>` : ''}
+                            <button onclick="deleteTeacher('${teacher.username}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">Hapus</button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Admin Functions
+        function exportResults() {
+            try {
+                const results = {
+                    timestamp: new Date().toISOString(),
+                    totalVoters: systemData.voters.length,
+                    totalVoted: systemData.votedStudents.length,
+                    participationRate: systemData.voters.length > 0 ? Math.round((systemData.votedStudents.length / systemData.voters.length) * 100) : 0,
+                    candidates: [
+                        { name: systemData.candidates[1].name, votes: systemData.votes[1] },
+                        { name: systemData.candidates[2].name, votes: systemData.votes[2] },
+                        { name: systemData.candidates[3].name, votes: systemData.votes[3] }
+                    ],
+                    votingDetails: systemData.votedStudents
+                };
+
+                const dataStr = JSON.stringify(results, null, 2);
+                
+                // Method 1: Try blob download
+                try {
+                    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(dataBlob);
+                    
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `hasil-voting-osis-${new Date().toISOString().split('T')[0]}.json`;
+                    link.style.display = 'none';
+                    
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    URL.revokeObjectURL(url);
+                    showMessage("📊 Hasil voting berhasil diexport!", "success");
+                    
+                } catch (blobError) {
+                    // Method 2: Fallback to data URI
+                    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+                    const newWindow = window.open(dataUri, '_blank', 'noopener,noreferrer');
+                    
+                    if (newWindow) {
+                        showMessage("📊 Data hasil voting dibuka di tab baru. Silakan save as untuk download.", "success");
+                    } else {
+                        // Method 3: Show data in modal for manual copy
+                        showExportModal('Hasil Voting', dataStr, 'json');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Export error:', error);
+                showMessage("⚠️ Gagal export data. Silakan coba lagi.", "warning");
+            }
+        }
+
+        function exportVoterList() {
+            try {
+                let csvContent = "Username,Nama,Kelas,Status,Waktu Vote\n";
+                
+                systemData.voters.forEach(voter => {
+                    const votedStudent = systemData.votedStudents.find(v => v.username === voter.username);
+                    const status = votedStudent ? 'Sudah Vote' : 'Belum Vote';
+                    const voteTime = votedStudent ? new Date(votedStudent.votedAt).toLocaleString('id-ID') : '-';
+                    csvContent += `"${voter.username}","${voter.name}","${voter.class}","${status}","${voteTime}"\n`;
+                });
+
+                // Method 1: Try blob download
+                try {
+                    const dataBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(dataBlob);
+                    
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `daftar-pemilih-${new Date().toISOString().split('T')[0]}.csv`;
+                    link.style.display = 'none';
+                    
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    URL.revokeObjectURL(url);
+                    showMessage("📋 Daftar pemilih berhasil diexport!", "success");
+                    
+                } catch (blobError) {
+                    // Method 2: Fallback to data URI
+                    const dataUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+                    const newWindow = window.open(dataUri, '_blank', 'noopener,noreferrer');
+                    
+                    if (newWindow) {
+                        showMessage("📋 Data pemilih dibuka di tab baru. Silakan save as untuk download.", "success");
+                    } else {
+                        // Method 3: Show data in modal for manual copy
+                        showExportModal('Daftar Pemilih', csvContent, 'csv');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Export error:', error);
+                showMessage("⚠️ Gagal export data. Silakan coba lagi.", "warning");
+            }
+        }
+
+        function showExportModal(title, content, type) {
+            const exportModal = document.createElement('div');
+            exportModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            exportModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-4xl mx-4 w-full max-h-96">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">📄 Export ${title}</h3>
+                    <p class="text-sm text-gray-600 mb-4">Copy data di bawah ini dan simpan sebagai file .${type}</p>
+                    
+                    <div class="mb-4">
+                        <textarea readonly class="w-full h-64 p-3 border border-gray-300 rounded-lg text-xs font-mono bg-gray-50" 
+                                  onclick="this.select()">${content}</textarea>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button onclick="copyToClipboard('${content.replace(/'/g, "\\'")}', '${type}')" 
+                                class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg">
+                            📋 Copy ke Clipboard
+                        </button>
+                        <button onclick="closeExportModal()" 
+                                class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            ❌ Tutup
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(exportModal);
+        }
+
+        function copyToClipboard(content, type) {
+            try {
+                navigator.clipboard.writeText(content).then(() => {
+                    showMessage(`✅ Data berhasil dicopy! Paste ke file .${type}`, "success");
+                    closeExportModal();
+                }).catch(() => {
+                    // Fallback for older browsers
+                    const textArea = document.createElement('textarea');
+                    textArea.value = content;
+                    textArea.style.position = 'fixed';
+                    textArea.style.opacity = '0';
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    
+                    showMessage(`✅ Data berhasil dicopy! Paste ke file .${type}`, "success");
+                    closeExportModal();
+                });
+            } catch (error) {
+                showMessage("⚠️ Gagal copy data. Silakan copy manual dari textarea.", "warning");
+            }
+        }
+
+        function closeExportModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function resetAllVotes() {
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">⚠️ Konfirmasi Reset</h3>
+                    <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus SEMUA data voting? Tindakan ini tidak dapat dibatalkan!</p>
+                    <div class="flex gap-3">
+                        <button onclick="confirmResetAll()" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg">
+                            Ya, Reset Semua
+                        </button>
+                        <button onclick="cancelResetAll()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+        }
+
+        function confirmResetAll() {
+            // Reset all data
+            systemData.votes = { 1: 0, 2: 0, 3: 0 };
+            systemData.voters = [];
+            systemData.votedStudents = [];
+            
+            // Clear localStorage
+            localStorage.removeItem('votingResults');
+            localStorage.removeItem('votedStudents');
+            localStorage.removeItem('votersList');
+            
+            updateAdminPanel();
+            showMessage("🗑️ Semua data telah direset!", "success");
+            cancelResetAll();
+        }
+
+        function cancelResetAll() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        // Import Functions
+        function downloadTemplate() {
+            // Show template selection modal
+            const templateModal = document.createElement('div');
+            templateModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            templateModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4 w-full">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">📄 Download Template CSV</h3>
+                    <p class="text-gray-600 mb-6">Pilih template yang ingin didownload:</p>
+                    
+                    <div class="space-y-3">
+                        <button onclick="downloadStudentTemplate()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 px-4 rounded-lg text-left">
+                            👨‍🎓 Template Daftar Siswa
+                            <div class="text-xs opacity-80 mt-1">Format: Username, Password, Nama, Kelas</div>
+                        </button>
+                        
+                        <button onclick="downloadTeacherTemplate()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 px-4 rounded-lg text-left">
+                            👨‍🏫 Template Daftar Guru
+                            <div class="text-xs opacity-80 mt-1">Format: Username, Password, Nama, Jabatan</div>
+                        </button>
+                    </div>
+                    
+                    <button onclick="cancelTemplateDownload()" class="w-full mt-4 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                        ❌ Batal
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(templateModal);
+        }
+
+        function downloadStudentTemplate() {
+            try {
+                const csvContent = "Username,Password,Nama,Kelas\nahmad_rizki,password123,Ahmad Rizki Pratama,XII-FARMASI\nsiti_nurhaliza,password123,Siti Nurhaliza,XI-LAYANAN KESEHATAN\nbudi_santoso,password123,Budi Santoso,XI-FARMASI\nandi_wijaya,password123,Andi Wijaya,X-FARMASI\nmaya_sari,password123,Maya Sari,X-LAYANAN KESEHATAN\nrina_sari,password123,Rina Sari,XII-ASISTEN KEPERAWATAN";
+                
+                // Create blob with proper MIME type
+                const blob = new Blob([csvContent], { 
+                    type: 'text/csv;charset=utf-8;' 
+                });
+                
+                // Create download URL
+                const downloadUrl = URL.createObjectURL(blob);
+                
+                // Create temporary link element
+                const downloadLink = document.createElement('a');
+                downloadLink.href = downloadUrl;
+                downloadLink.download = 'template-daftar-siswa.csv';
+                downloadLink.style.display = 'none';
+                
+                // Add to DOM, click, and remove
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                // Clean up the URL object
+                URL.revokeObjectURL(downloadUrl);
+                
+                showMessage("📄 Template daftar siswa berhasil didownload!", "success");
+                cancelTemplateDownload();
+                
+            } catch (error) {
+                console.error('Download error:', error);
+                
+                // Fallback method - open in new window
+                const csvContent = "Username,Password,Nama,Kelas\nahmad_rizki,password123,Ahmad Rizki Pratama,XII-FARMASI\nsiti_nurhaliza,password123,Siti Nurhaliza,XI-LAYANAN KESEHATAN\nbudi_santoso,password123,Budi Santoso,XI-FARMASI\nandi_wijaya,password123,Andi Wijaya,X-FARMASI\nmaya_sari,password123,Maya Sari,X-LAYANAN KESEHATAN\nrina_sari,password123,Rina Sari,XII-ASISTEN KEPERAWATAN";
+                
+                const dataUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+                const newWindow = window.open(dataUri, '_blank');
+                
+                if (newWindow) {
+                    showMessage("📄 Template siswa dibuka di tab baru. Silakan save as untuk download.", "success");
+                } else {
+                    showMessage("⚠️ Popup diblokir. Silakan copy data berikut:\n\n" + csvContent, "warning");
+                }
+                cancelTemplateDownload();
+            }
+        }
+
+        function downloadTeacherTemplate() {
+            try {
+                const csvContent = "Username,Password\npak_budi,guru123\nbu_sari,guru123\npak_ahmad,guru123\nbu_maya,guru123\npak_andi,guru123";
+                
+                // Create blob with proper MIME type
+                const blob = new Blob([csvContent], { 
+                    type: 'text/csv;charset=utf-8;' 
+                });
+                
+                // Create download URL
+                const downloadUrl = URL.createObjectURL(blob);
+                
+                // Create temporary link element
+                const downloadLink = document.createElement('a');
+                downloadLink.href = downloadUrl;
+                downloadLink.download = 'template-daftar-guru.csv';
+                downloadLink.style.display = 'none';
+                
+                // Add to DOM, click, and remove
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                // Clean up the URL object
+                URL.revokeObjectURL(downloadUrl);
+                
+                showMessage("📄 Template daftar guru berhasil didownload!", "success");
+                cancelTemplateDownload();
+                
+            } catch (error) {
+                console.error('Download error:', error);
+                
+                // Fallback method - open in new window
+                const csvContent = "Username,Password\npak_budi,guru123\nbu_sari,guru123\npak_ahmad,guru123\nbu_maya,guru123\npak_andi,guru123";
+                
+                const dataUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+                const newWindow = window.open(dataUri, '_blank');
+                
+                if (newWindow) {
+                    showMessage("📄 Template guru dibuka di tab baru. Silakan save as untuk download.", "success");
+                } else {
+                    showMessage("⚠️ Popup diblokir. Silakan copy data berikut:\n\n" + csvContent, "warning");
+                }
+                cancelTemplateDownload();
+            }
+        }
+
+        function cancelTemplateDownload() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function importVoterList() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv';
+            input.style.display = 'none';
+            
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    if (!file.name.toLowerCase().endsWith('.csv')) {
+                        showMessage("⚠️ File harus berformat CSV!", "warning");
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const csvData = e.target.result;
+                            const lines = csvData.split('\n');
+                            const newVoters = [];
+                            let importCount = 0;
+                            let skipCount = 0;
+                            
+                            // Skip header row
+                            for (let i = 1; i < lines.length; i++) {
+                                const line = lines[i].trim();
+                                if (line) {
+                                    const [username, password] = line.split(',').map(item => item.trim());
+                                    
+                                    if (username && password) {
+                                        // Check if voter already exists
+                                        const existingVoter = systemData.voters.find(voter => voter.username === username);
+                                        if (!existingVoter) {
+                                            newVoters.push({
+                                                username: username,
+                                                password: password,
+                                                name: username.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                                                class: 'SISWA',
+                                                registeredAt: new Date().toISOString()
+                                            });
+                                            importCount++;
+                                        } else {
+                                            skipCount++;
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            if (newVoters.length > 0) {
+                                // Show confirmation dialog
+                                showImportConfirmation(newVoters, importCount, skipCount);
+                            } else {
+                                showMessage("⚠️ Tidak ada data baru untuk diimport!", "warning");
+                            }
+                            
+                        } catch (error) {
+                            showMessage("⚠️ Error membaca file CSV! Pastikan format sesuai template.", "warning");
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            
+            document.body.appendChild(input);
+            input.click();
+            document.body.removeChild(input);
+        }
+
+        function showImportConfirmation(newVoters, importCount, skipCount) {
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-lg mx-4 max-h-96 overflow-y-auto">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">📥 Konfirmasi Import Data</h3>
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-600 mb-2">
+                            <span class="font-semibold text-green-600">${importCount}</span> siswa baru akan ditambahkan
+                        </p>
+                        ${skipCount > 0 ? `<p class="text-sm text-yellow-600 mb-2">
+                            <span class="font-semibold">${skipCount}</span> siswa dilewati (sudah terdaftar)
+                        </p>` : ''}
+                    </div>
+                    
+                    <div class="mb-4 max-h-32 overflow-y-auto bg-gray-50 p-3 rounded">
+                        <h4 class="font-semibold text-sm mb-2">Data yang akan diimport:</h4>
+                        ${newVoters.slice(0, 10).map(voter => 
+                            `<div class="text-xs text-gray-600">${voter.username} - ${voter.name}</div>`
+                        ).join('')}
+                        ${newVoters.length > 10 ? `<div class="text-xs text-gray-500 mt-1">... dan ${newVoters.length - 10} lainnya</div>` : ''}
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button onclick="confirmImport(${JSON.stringify(newVoters).replace(/"/g, '&quot;')})" class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white py-2 px-4 rounded-lg">
+                            Ya, Import Data
+                        </button>
+                        <button onclick="cancelImport()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+        }
+
+        function confirmImport(newVotersData) {
+            // Add new voters to system
+            systemData.voters = systemData.voters.concat(newVotersData);
+            localStorage.setItem('votersList', JSON.stringify(systemData.voters));
+            
+            updateAdminPanel();
+            showMessage(`✅ Berhasil mengimport ${newVotersData.length} siswa!`, "success");
+            cancelImport();
+        }
+
+        function cancelImport() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function editCandidate(candidateId) {
+            const candidate = systemData.candidates[candidateId];
+            
+            const editModal = document.createElement('div');
+            editModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            editModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-lg mx-4 w-full max-h-96 overflow-y-auto">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">✏️ Edit Kandidat ${candidateId}</h3>
+                    
+                    <form onsubmit="saveCandidate(event, ${candidateId})" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                            <input type="text" id="editName${candidateId}" value="${candidate.name}" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">NIS</label>
+                            <input type="text" id="editNIS${candidateId}" value="${candidate.nis}" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
+                            <select id="editClass${candidateId}" required 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="X-FARMASI" ${candidate.class === 'X-FARMASI' ? 'selected' : ''}>X-FARMASI</option>
+                                <option value="X-LAYANAN KESEHATAN" ${candidate.class === 'X-LAYANAN KESEHATAN' ? 'selected' : ''}>X-LAYANAN KESEHATAN</option>
+                                <option value="XI-FARMASI" ${candidate.class === 'XI-FARMASI' ? 'selected' : ''}>XI-FARMASI</option>
+                                <option value="XI-LAYANAN KESEHATAN" ${candidate.class === 'XI-LAYANAN KESEHATAN' ? 'selected' : ''}>XI-LAYANAN KESEHATAN</option>
+                                <option value="XII-FARMASI" ${candidate.class === 'XII-FARMASI' ? 'selected' : ''}>XII-FARMASI</option>
+                                <option value="XII-ASISTEN KEPERAWATAN" ${candidate.class === 'XII-ASISTEN KEPERAWATAN' ? 'selected' : ''}>XII-ASISTEN KEPERAWATAN</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Visi</label>
+                            <textarea id="editVision${candidateId}" required rows="3"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                      placeholder="Masukkan visi kandidat...">${candidate.vision}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Foto Kandidat</label>
+                            <div class="flex items-center space-x-3">
+                                <button type="button" onclick="uploadCandidatePhoto(${candidateId})" 
+                                        class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">
+                                    📷 Upload Foto
+                                </button>
+                                <span class="text-xs text-gray-500">JPG/PNG, maksimal 5MB</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3 pt-4">
+                            <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg">
+                                ✅ Simpan Perubahan
+                            </button>
+                            <button type="button" onclick="cancelEditCandidate()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                                ❌ Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(editModal);
+        }
+
+        function saveCandidate(event, candidateId) {
+            event.preventDefault();
+            
+            const name = document.getElementById(`editName${candidateId}`).value.trim();
+            const nis = document.getElementById(`editNIS${candidateId}`).value.trim();
+            const candidateClass = document.getElementById(`editClass${candidateId}`).value;
+            const vision = document.getElementById(`editVision${candidateId}`).value.trim();
+            
+            if (!name || !nis || !candidateClass || !vision) {
+                showMessage("⚠️ Semua field harus diisi!", "warning");
+                return;
+            }
+            
+            // Update candidate data
+            systemData.candidates[candidateId] = {
+                name: name,
+                nis: nis,
+                class: candidateClass,
+                vision: vision
+            };
+            
+            // Save to localStorage
+            localStorage.setItem('candidatesData', JSON.stringify(systemData.candidates));
+            
+            // Update displays
+            updateCandidateDisplays();
+            updateAdminPanel();
+            
+            showMessage(`✅ Data kandidat ${candidateId} berhasil diperbarui!`, "success");
+            cancelEditCandidate();
+        }
+
+        function cancelEditCandidate() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function uploadCandidatePhoto(candidateId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/jpeg,image/jpg,image/png';
+            input.style.display = 'none';
+            
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    if (file.size > 5 * 1024 * 1024) {
+                        showMessage("⚠️ Ukuran file terlalu besar! Maksimal 5MB.", "warning");
+                        return;
+                    }
+                    
+                    if (!file.type.match(/^image\/(jpeg|jpg|png)$/)) {
+                        showMessage("⚠️ Format file tidak didukung! Gunakan JPG atau PNG.", "warning");
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        systemData.candidatePhotos[candidateId] = e.target.result;
+                        localStorage.setItem('candidatePhotos', JSON.stringify(systemData.candidatePhotos));
+                        
+                        const img = document.getElementById(`photo-${candidateId}`);
+                        if (img) {
+                            img.src = e.target.result;
+                        }
+                        
+                        showMessage("✅ Foto kandidat berhasil diupload!", "success");
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            document.body.appendChild(input);
+            input.click();
+            document.body.removeChild(input);
+        }
+
+        // Utility Functions
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('successMessage');
+            if (messageDiv) {
+                messageDiv.innerHTML = `<span class="font-semibold">${message}</span>`;
+                messageDiv.className = `success-message border px-4 py-3 rounded-lg mb-6 text-center ${
+                    type === 'success' ? 'bg-green-100 border-green-400 text-green-700' : 
+                    'bg-yellow-100 border-yellow-400 text-yellow-700'
+                }`;
+                messageDiv.classList.remove('hidden');
+
+                setTimeout(() => {
+                    messageDiv.classList.add('hidden');
+                }, 5000);
+            }
+        }
+
+        // New Admin Functions
+        function changeAdminPassword() {
+            const changeModal = document.createElement('div');
+            changeModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            changeModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4 w-full">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">🔑 Ganti Password Admin</h3>
+                    
+                    <form onsubmit="saveNewPassword(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password Lama</label>
+                            <input type="password" id="oldPassword" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                   placeholder="Masukkan password lama">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password Baru</label>
+                            <input type="password" id="newPassword" required minlength="6"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                   placeholder="Minimal 6 karakter">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Konfirmasi Password Baru</label>
+                            <input type="password" id="confirmPassword" required minlength="6"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                   placeholder="Ulangi password baru">
+                        </div>
+                        
+                        <div class="flex gap-3 pt-4">
+                            <button type="submit" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg">
+                                ✅ Ganti Password
+                            </button>
+                            <button type="button" onclick="cancelChangePassword()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                                ❌ Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(changeModal);
+        }
+
+        function saveNewPassword(event) {
+            event.preventDefault();
+            
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (oldPassword !== systemData.adminPassword) {
+                showMessage("⚠️ Password lama tidak benar!", "warning");
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showMessage("⚠️ Konfirmasi password tidak cocok!", "warning");
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showMessage("⚠️ Password baru minimal 6 karakter!", "warning");
+                return;
+            }
+            
+            systemData.adminPassword = newPassword;
+            localStorage.setItem('adminPassword', newPassword);
+            
+            showMessage("✅ Password admin berhasil diubah!", "success");
+            cancelChangePassword();
+        }
+
+        function cancelChangePassword() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function addVoterManual() {
+            const addModal = document.createElement('div');
+            addModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            addModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4 w-full">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">➕ Tambah Pemilih Manual</h3>
+                    
+                    <form onsubmit="saveManualVoter(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                            <input type="text" id="manualUsername" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                   placeholder="Contoh: ahmad_rizki">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input type="password" id="manualPassword" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                   placeholder="Password siswa">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                            <input type="text" id="manualName" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                   placeholder="Nama siswa">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
+                            <select id="manualClass" required 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                                <option value="">Pilih Kelas</option>
+                                <option value="X-FARMASI">X-FARMASI</option>
+                                <option value="X-LAYANAN KESEHATAN">X-LAYANAN KESEHATAN</option>
+                                <option value="XI-FARMASI">XI-FARMASI</option>
+                                <option value="XI-LAYANAN KESEHATAN">XI-LAYANAN KESEHATAN</option>
+                                <option value="XII-FARMASI">XII-FARMASI</option>
+                                <option value="XII-ASISTEN KEPERAWATAN">XII-ASISTEN KEPERAWATAN</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex gap-3 pt-4">
+                            <button type="submit" class="flex-1 bg-teal-500 hover:bg-teal-600 text-white py-2 px-4 rounded-lg">
+                                ✅ Tambah Pemilih
+                            </button>
+                            <button type="button" onclick="cancelAddVoter()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                                ❌ Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(addModal);
+        }
+
+        function saveManualVoter(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('manualUsername').value.trim();
+            const password = document.getElementById('manualPassword').value.trim();
+            const name = document.getElementById('manualName').value.trim();
+            const voterClass = document.getElementById('manualClass').value;
+            
+            if (!username || !password || !name || !voterClass) {
+                showMessage("⚠️ Semua field harus diisi!", "warning");
+                return;
+            }
+            
+            // Check if voter already exists
+            const existingVoter = systemData.voters.find(voter => voter.username === username);
+            if (existingVoter) {
+                showMessage("⚠️ Username sudah terdaftar!", "warning");
+                return;
+            }
+            
+            // Add new voter
+            systemData.voters.push({
+                username: username,
+                password: password,
+                name: name,
+                class: voterClass,
+                registeredAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('votersList', JSON.stringify(systemData.voters));
+            updateAdminPanel();
+            
+            showMessage("✅ Pemilih berhasil ditambahkan!", "success");
+            cancelAddVoter();
+        }
+
+        function cancelAddVoter() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function resetStudentVote(username) {
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">⚠️ Reset Suara Siswa</h3>
+                    <p class="text-gray-600 mb-6">Apakah Anda yakin ingin mereset suara siswa dengan username ${username}? Suara yang sudah diberikan akan dihapus.</p>
+                    <div class="flex gap-3">
+                        <button onclick="confirmResetStudentVote('${username}')" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg">
+                            Ya, Reset
+                        </button>
+                        <button onclick="cancelResetStudent()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+        }
+
+        function confirmResetStudentVote(username) {
+            const votedStudent = systemData.votedStudents.find(student => student.username === username);
+            if (votedStudent) {
+                // Decrease vote count
+                systemData.votes[votedStudent.votedFor]--;
+                
+                // Remove from voted students
+                systemData.votedStudents = systemData.votedStudents.filter(student => student.username !== username);
+                
+                // Save to localStorage
+                localStorage.setItem('votingResults', JSON.stringify(systemData.votes));
+                localStorage.setItem('votedStudents', JSON.stringify(systemData.votedStudents));
+                
+                updateAdminPanel();
+                updateAllDisplays();
+                
+                showMessage("✅ Suara siswa berhasil direset!", "success");
+            }
+            cancelResetStudent();
+        }
+
+        function cancelResetStudent() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function deleteVoter(username) {
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">⚠️ Hapus Pemilih</h3>
+                    <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus pemilih dengan username ${username}? Data ini tidak dapat dikembalikan.</p>
+                    <div class="flex gap-3">
+                        <button onclick="confirmDeleteVoter('${username}')" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg">
+                            Ya, Hapus
+                        </button>
+                        <button onclick="cancelDeleteVoter()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+        }
+
+        function confirmDeleteVoter(username) {
+            // Check if student has voted
+            const votedStudent = systemData.votedStudents.find(student => student.username === username);
+            if (votedStudent) {
+                // Decrease vote count
+                systemData.votes[votedStudent.votedFor]--;
+                
+                // Remove from voted students
+                systemData.votedStudents = systemData.votedStudents.filter(student => student.username !== username);
+                localStorage.setItem('votedStudents', JSON.stringify(systemData.votedStudents));
+                localStorage.setItem('votingResults', JSON.stringify(systemData.votes));
+            }
+            
+            // Remove from voters list
+            systemData.voters = systemData.voters.filter(voter => voter.username !== username);
+            localStorage.setItem('votersList', JSON.stringify(systemData.voters));
+            
+            updateAdminPanel();
+            updateAllDisplays();
+            
+            showMessage("✅ Pemilih berhasil dihapus!", "success");
+            cancelDeleteVoter();
+        }
+
+        function cancelDeleteVoter() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        // Teacher Management Functions
+        function addTeacherManual() {
+            const addModal = document.createElement('div');
+            addModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            addModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4 w-full">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">👨‍🏫 Tambah Guru Manual</h3>
+                    
+                    <form onsubmit="saveManualTeacher(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                            <input type="text" id="manualTeacherUsername" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                                   placeholder="Contoh: pak_budi">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input type="password" id="manualTeacherPassword" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                                   placeholder="Password guru">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                            <input type="text" id="manualTeacherName" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                                   placeholder="Nama guru">
+                        </div>
+                        
+
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jabatan</label>
+                            <input type="text" id="manualTeacherSubject" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                                   placeholder="Jabatan di sekolah">
+                        </div>
+                        
+                        <div class="flex gap-3 pt-4">
+                            <button type="submit" class="flex-1 bg-cyan-500 hover:bg-cyan-600 text-white py-2 px-4 rounded-lg">
+                                ✅ Tambah Guru
+                            </button>
+                            <button type="button" onclick="cancelAddTeacher()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                                ❌ Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(addModal);
+        }
+
+        function saveManualTeacher(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('manualTeacherUsername').value.trim();
+            const password = document.getElementById('manualTeacherPassword').value.trim();
+            const name = document.getElementById('manualTeacherName').value.trim();
+            const subject = document.getElementById('manualTeacherSubject').value.trim();
+            
+            if (!username || !password || !name || !subject) {
+                showMessage("⚠️ Semua field harus diisi!", "warning");
+                return;
+            }
+            
+            // Check if teacher already exists
+            const existingTeacher = systemData.teachers.find(teacher => teacher.username === username);
+            if (existingTeacher) {
+                showMessage("⚠️ Username sudah terdaftar!", "warning");
+                return;
+            }
+            
+            // Add new teacher
+            systemData.teachers.push({
+                username: username,
+                password: password,
+                name: name,
+                nip: "-",
+                subject: subject,
+                registeredAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('teachersList', JSON.stringify(systemData.teachers));
+            updateAdminPanel();
+            
+            showMessage("✅ Guru berhasil ditambahkan!", "success");
+            cancelAddTeacher();
+        }
+
+        function cancelAddTeacher() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function importTeacherList() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv';
+            input.style.display = 'none';
+            
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    if (!file.name.toLowerCase().endsWith('.csv')) {
+                        showMessage("⚠️ File harus berformat CSV!", "warning");
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const csvData = e.target.result;
+                            const lines = csvData.split('\\n');
+                            const newTeachers = [];
+                            let importCount = 0;
+                            let skipCount = 0;
+                            
+                            // Skip header row
+                            for (let i = 1; i < lines.length; i++) {
+                                const line = lines[i].trim();
+                                if (line) {
+                                    const [username, password] = line.split(',').map(item => item.trim());
+                                    
+                                    if (username && password) {
+                                        // Check if teacher already exists
+                                        const existingTeacher = systemData.teachers.find(teacher => teacher.username === username);
+                                        if (!existingTeacher) {
+                                            newTeachers.push({
+                                                username: username,
+                                                password: password,
+                                                name: username.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                                                nip: '-',
+                                                subject: 'Guru',
+                                                registeredAt: new Date().toISOString()
+                                            });
+                                            importCount++;
+                                        } else {
+                                            skipCount++;
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            if (newTeachers.length > 0) {
+                                // Show confirmation dialog
+                                showTeacherImportConfirmation(newTeachers, importCount, skipCount);
+                            } else {
+                                showMessage("⚠️ Tidak ada data guru baru untuk diimport!", "warning");
+                            }
+                            
+                        } catch (error) {
+                            showMessage("⚠️ Error membaca file CSV! Pastikan format sesuai template.", "warning");
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            
+            document.body.appendChild(input);
+            input.click();
+            document.body.removeChild(input);
+        }
+
+        function showTeacherImportConfirmation(newTeachers, importCount, skipCount) {
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-lg mx-4 max-h-96 overflow-y-auto">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">📥 Konfirmasi Import Data Guru</h3>
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-600 mb-2">
+                            <span class="font-semibold text-green-600">${importCount}</span> guru baru akan ditambahkan
+                        </p>
+                        ${skipCount > 0 ? `<p class="text-sm text-yellow-600 mb-2">
+                            <span class="font-semibold">${skipCount}</span> guru dilewati (sudah terdaftar)
+                        </p>` : ''}
+                    </div>
+                    
+                    <div class="mb-4 max-h-32 overflow-y-auto bg-gray-50 p-3 rounded">
+                        <h4 class="font-semibold text-sm mb-2">Data yang akan diimport:</h4>
+                        ${newTeachers.slice(0, 10).map(teacher => 
+                            `<div class="text-xs text-gray-600">${teacher.username} - ${teacher.name}</div>`
+                        ).join('')}
+                        ${newTeachers.length > 10 ? `<div class="text-xs text-gray-500 mt-1">... dan ${newTeachers.length - 10} lainnya</div>` : ''}
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button onclick="confirmTeacherImport(${JSON.stringify(newTeachers).replace(/"/g, '&quot;')})" class="flex-1 bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-lg">
+                            Ya, Import Data
+                        </button>
+                        <button onclick="cancelTeacherImport()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+        }
+
+        function confirmTeacherImport(newTeachersData) {
+            // Add new teachers to system
+            systemData.teachers = systemData.teachers.concat(newTeachersData);
+            localStorage.setItem('teachersList', JSON.stringify(systemData.teachers));
+            
+            updateAdminPanel();
+            showMessage(`✅ Berhasil mengimport ${newTeachersData.length} guru!`, "success");
+            cancelTeacherImport();
+        }
+
+        function cancelTeacherImport() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function exportTeacherList() {
+            try {
+                let csvContent = "Username,Password,Nama,NIP,Jabatan,Status,Waktu Vote\\n";
+                
+                systemData.teachers.forEach(teacher => {
+                    const votedTeacher = systemData.votedStudents.find(v => v.username === teacher.username);
+                    const status = votedTeacher ? 'Sudah Vote' : 'Belum Vote';
+                    const voteTime = votedTeacher ? new Date(votedTeacher.votedAt).toLocaleString('id-ID') : '-';
+                    csvContent += `"${teacher.username}","${teacher.password}","${teacher.name}","${teacher.nip}","${teacher.subject}","${status}","${voteTime}"\\n`;
+                });
+
+                // Method 1: Try blob download
+                try {
+                    const dataBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(dataBlob);
+                    
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `daftar-guru-${new Date().toISOString().split('T')[0]}.csv`;
+                    link.style.display = 'none';
+                    
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    URL.revokeObjectURL(url);
+                    showMessage("📋 Daftar guru berhasil diexport!", "success");
+                    
+                } catch (blobError) {
+                    // Method 2: Fallback to data URI
+                    const dataUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+                    const newWindow = window.open(dataUri, '_blank', 'noopener,noreferrer');
+                    
+                    if (newWindow) {
+                        showMessage("📋 Data guru dibuka di tab baru. Silakan save as untuk download.", "success");
+                    } else {
+                        // Method 3: Show data in modal for manual copy
+                        showExportModal('Daftar Guru', csvContent, 'csv');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Export error:', error);
+                showMessage("⚠️ Gagal export data. Silakan coba lagi.", "warning");
+            }
+        }
+
+        function resetTeacherVote(username) {
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">⚠️ Reset Suara Guru</h3>
+                    <p class="text-gray-600 mb-6">Apakah Anda yakin ingin mereset suara guru dengan username ${username}? Suara yang sudah diberikan akan dihapus.</p>
+                    <div class="flex gap-3">
+                        <button onclick="confirmResetTeacherVote('${username}')" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg">
+                            Ya, Reset
+                        </button>
+                        <button onclick="cancelResetTeacher()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+        }
+
+        function confirmResetTeacherVote(username) {
+            const votedTeacher = systemData.votedStudents.find(student => student.username === username);
+            if (votedTeacher) {
+                // Decrease vote count
+                systemData.votes[votedTeacher.votedFor]--;
+                
+                // Remove from voted students
+                systemData.votedStudents = systemData.votedStudents.filter(student => student.username !== username);
+                
+                // Save to localStorage
+                localStorage.setItem('votingResults', JSON.stringify(systemData.votes));
+                localStorage.setItem('votedStudents', JSON.stringify(systemData.votedStudents));
+                
+                updateAdminPanel();
+                updateAllDisplays();
+                
+                showMessage("✅ Suara guru berhasil direset!", "success");
+            }
+            cancelResetTeacher();
+        }
+
+        function cancelResetTeacher() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function deleteTeacher(username) {
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">⚠️ Hapus Guru</h3>
+                    <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus guru dengan username ${username}? Data ini tidak dapat dikembalikan.</p>
+                    <div class="flex gap-3">
+                        <button onclick="confirmDeleteTeacher('${username}')" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg">
+                            Ya, Hapus
+                        </button>
+                        <button onclick="cancelDeleteTeacher()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+        }
+
+        function confirmDeleteTeacher(username) {
+            // Check if teacher has voted
+            const votedTeacher = systemData.votedStudents.find(student => student.username === username);
+            if (votedTeacher) {
+                // Decrease vote count
+                systemData.votes[votedTeacher.votedFor]--;
+                
+                // Remove from voted students
+                systemData.votedStudents = systemData.votedStudents.filter(student => student.username !== username);
+                localStorage.setItem('votedStudents', JSON.stringify(systemData.votedStudents));
+                localStorage.setItem('votingResults', JSON.stringify(systemData.votes));
+            }
+            
+            // Remove from teachers list
+            systemData.teachers = systemData.teachers.filter(teacher => teacher.username !== username);
+            localStorage.setItem('teachersList', JSON.stringify(systemData.teachers));
+            
+            updateAdminPanel();
+            updateAllDisplays();
+            
+            showMessage("✅ Guru berhasil dihapus!", "success");
+            cancelDeleteTeacher();
+        }
+
+        function cancelDeleteTeacher() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        // Initialize system on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initSystem();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98e6165943fbfdf4',t:'MTc2MDQzNDUzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
